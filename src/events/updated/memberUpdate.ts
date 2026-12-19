@@ -48,11 +48,10 @@ export default (client: Djs.Client): void => {
 			const candidates: string[] = [];
 			for (const threadChannel of channels.values()) {
 				if (!isThreadTracked(threadChannel)) continue;
-				const relevantRole = updatedRoles.some(
-					(role) =>
-						checkRoleIn("follow", role, threadChannel) &&
-						!checkRoleIn("ignore", role, threadChannel)
-				);
+				// As before: skipped as soon as one of the updated roles is ignored here
+				const relevantRole =
+					updatedRoles.some((role) => checkRoleIn("follow", role, threadChannel)) &&
+					!updatedRoles.some((role) => checkRoleIn("ignore", role, threadChannel));
 				if (!relevantRole) continue;
 				// Member-level rules (ignored roles, followed roles…) are checked in addUserToThread
 				candidates.push(threadChannel.id);

@@ -252,7 +252,7 @@ async function fetchMessage(thread: Djs.ThreadChannel): Promise<Djs.Message> {
 		else if (message) {
 			if (db.settings.get(guildId, "configuration.pin") && !message.pinned)
 				await message.pin().catch(() => undefined);
-			db.rememberMessage(guildId, thread.id, message.id);
+			// Already stored: no write after the await, it could restore an outdated id
 			return message;
 		}
 	}

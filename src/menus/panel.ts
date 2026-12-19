@@ -326,7 +326,8 @@ function addListsPage(
 
 	const { visible, hidden } = readList(guild, list, roleId);
 	const pages = paginate(visible);
-	const page = Math.min(state.listPage, pages.length - 1);
+	// Queued clicks can push the page out of range
+	const page = Math.max(0, Math.min(state.listPage, pages.length - 1));
 	state.listPage = page;
 	state.shown = pages[page];
 	const itemsId = `${PANEL_PREFIX}:items:${state.render}`;
