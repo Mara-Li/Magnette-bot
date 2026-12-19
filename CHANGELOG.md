@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [3.2.0](https://github.com/Mara-Li/Knitting-bot/compare/3.1.7...3.2.0) (2026-12-19)
+
+### Features
+
+* rework UI config using component V2 ([#6](https://github.com/Mara-Li/Knitting-bot/issues/6)) ([55f1d4c](https://github.com/Mara-Li/Knitting-bot/commit/55f1d4ca8dbfdb8b4a238e6e05b09fb8614603ba))
+
+### Bug Fixes
+
+* **tsconfig:** change moduleResolution to 'bundler' and remove baseUrl ([2cdb29f](https://github.com/Mara-Li/Knitting-bot/commit/2cdb29fd24ff34c3676bd0d93c5058b7ec016b31))
+
 ## [3.1.7](https://github.com/Mara-Li/Magnette-bot/compare/3.1.6...3.1.7) (2026-06-15)
 
 ## [3.1.6](https://github.com/Mara-Li/Magnette-bot/compare/3.1.5...3.1.6) (2026-01-18)

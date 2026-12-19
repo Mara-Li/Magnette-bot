@@ -1,6 +1,6 @@
 {
 	"name": "magnette",
-	"version": "3.1.7",
+	"version": "3.2.0",
 	"description": "A bot used to add new user automatically in thread, without pinging them!",
 	"private": true,
 	"type": "module",
