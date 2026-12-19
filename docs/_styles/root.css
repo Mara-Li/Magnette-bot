@@ -12,8 +12,6 @@
 	--code-callout-border: var(--color-slate-400);
 	--code-callout-color: var(--color-slate-900);
 	--hr-color: var(--color-slate-300);
-	--navbar-bg: color-mix(in oklch, transparent 50%, var(--color-slate-100));
-	--navbar-border: var(--color-slate-300);
 }
 
 @media all {
@@ -25,8 +23,6 @@
 		--code-callout-border: var(--color-slate-600);
 		--code-callout-color: var(--color-slate-300);
 		--hr-color: var(--color-slate-600);
-		--navbar-bg: color-mix(in oklch, transparent 50%, var(--color-slate-900));
-		--navbar-border: var(--color-slate-700);
 	}
 }
 

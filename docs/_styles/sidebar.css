@@ -26,10 +26,3 @@
 	text-decoration: underline;
 	color: var(--accent);
 }
-
-/* Navbar */
-
-.app-nav ul>li>ul {
-	background-color: var(--navbar-bg);
-	border: 1px solid var(--navbar-border);
-}

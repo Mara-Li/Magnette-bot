@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="./_styles/coverpage.css" type="text/css" />
   <link rel="stylesheet" href="./_styles/sidebar.css" type="text/css" />
   <link rel="stylesheet" href="./_styles/root.css" type="text/css" />
+  <link rel="stylesheet" href="./_styles/language.css" type="text/css" />
   <link rel="stylesheet" href="./_styles/tailwind.css" type="text/css"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
     <link rel="stylesheet" href="./_styles/callout.css" type="text/css"/>
@@ -125,7 +126,6 @@
       coverpage: ['/', '/fr/', '/en/'],
       collapsibleSidebarGroups: true,
       alias: {
-        '/.*/_navbar.md': '/_navbar.md',
         '/_sidebar.md': '/fr/_sidebar.md',
         '/fr/.*/_sidebar.md': '/fr/_sidebar.md',
         '/en/.*/_sidebar.md': '/en/_sidebar.md',
@@ -135,10 +135,40 @@
         '/en/': '#/en/',
         '/': '#/',
       },
-      loadNavbar: true,
       relativePath: false,
       skipLink: false,
       plugins: [
+        // Language selector: switches to the same page in the other language.
+        // Relies on every language folder using the same file names.
+        function (hook, vm) {
+          const LANGUAGES = { en: 'English', fr: 'Français' };
+          const DEFAULT_LANGUAGE = 'en';
+          const select = document.createElement('select');
+          const parse = () => {
+            const [, lang, page] = vm.route.path.match(/^\/([^/]+)(\/.*)?$/) || [];
+            return Object.hasOwn(LANGUAGES, lang ?? '')
+              ? { lang, page: page || '/' }
+              : { lang: DEFAULT_LANGUAGE, page: '/' };
+          };
+          hook.mounted(function () {
+            select.id = 'language-select';
+            select.setAttribute('aria-label', 'Language / Langue');
+            for (const [code, label] of Object.entries(LANGUAGES)) {
+              const option = new Option(label, code);
+              option.lang = code;
+              select.add(option);
+            }
+            select.addEventListener('change', () => {
+              window.location.hash = `#/${select.value}${parse().page}`;
+            });
+            document.body.prepend(select);
+          });
+          hook.doneEach(function () {
+            const { lang } = parse();
+            select.value = lang;
+            document.documentElement.lang = lang;
+          });
+        },
         // Breadcrumb: local replacement for docsify-breadcrumb, which is
         // incompatible with docsify v5 (TOC entries use `depth`, not `level`).
         function (hook, vm) {
