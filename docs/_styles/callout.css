@@ -1,0 +1,113 @@
+/* Docsify v5 native callouts: > [!type] renders as <div class="callout type">.
+   Native types (note, tip, important, warning, caution) and the custom
+   usage / example types used across the docs are styled below.
+   Colors are applied directly (not through --callout-bg), because the
+   core-dark addon resets --callout-bg to unset. */
+
+.theme-dark {
+    --note-bg: #cdeefd;
+    --note-color: #02587f;
+    --note-border: #b7e7fc;
+
+    --tip-bg: #dbefdc;
+    --tip-color: #285b2a;
+    --tip-border: #cbe8cd;
+
+    --warning-bg: #ffddd3;
+    --warning-color: #852d12;
+    --warning-border: #ffcbbc;
+
+    --important-bg: #d0cede;
+    --important-color: #8250df;
+    --important-border: #c4c1d5;
+
+    --example-bg: color-mix(in oklch, var(--color-emerald-500) 24%, transparent);
+    --example-color: var(--color-emerald-100);
+    --example-border: var(--color-emerald-400);
+    --usage-bg: color-mix(in oklch, var(--color-zinc-700) 50%, transparent);
+    --usage-color: var(--color-zinc-400);
+    --usage-border: var(--color-zinc-800);
+}
+
+.theme-light {
+    --note-bg: #cdeefd;
+    --note-color: #02587f;
+    --note-border: #b7e7fc;
+
+    --tip-bg: #dbefdc;
+    --tip-color: #285b2a;
+    --tip-border: #cbe8cd;
+
+    --warning-bg: #ffddd3;
+    --warning-color: #852d12;
+    --warning-border: #ffcbbc;
+
+    --important-bg: #d0cede;
+    --important-color: #8250df;
+    --important-border: #c4c1d5;
+
+    --example-bg: var(--color-emerald-100);
+    --example-color: var(--color-emerald-900);
+    --example-border: var(--color-emerald-400);
+
+    --usage-bg: var(--color-zinc-200);
+    --usage-color: var(--color-zinc-600);
+    --usage-border: var(--color-zinc-400);
+}
+
+.markdown-section .callout {
+    background-color: var(--callout-bg-flat, transparent) !important;
+    color: var(--callout-text-flat, inherit) !important;
+    border-color: var(--callout-border-flat, currentColor) !important;
+}
+
+.markdown-section .callout.note {
+    --callout-bg-flat: var(--note-bg);
+    --callout-text-flat: var(--note-color);
+    --callout-border-flat: var(--note-border);
+}
+
+.markdown-section .callout.tip {
+    --callout-bg-flat: var(--tip-bg);
+    --callout-text-flat: var(--tip-color);
+    --callout-border-flat: var(--tip-border);
+}
+
+.markdown-section .callout.warning,
+.markdown-section .callout.caution {
+    --callout-bg-flat: var(--warning-bg);
+    --callout-text-flat: var(--warning-color);
+    --callout-border-flat: var(--warning-border);
+}
+
+.markdown-section .callout.important {
+    --callout-bg-flat: var(--important-bg);
+    --callout-text-flat: var(--important-color);
+    --callout-border-flat: var(--important-border);
+}
+
+.markdown-section .callout.example {
+    --callout-bg-flat: var(--example-bg);
+    --callout-text-flat: var(--example-color);
+    --callout-border-flat: var(--example-border);
+}
+
+.markdown-section .callout.usage {
+    --callout-bg-flat: var(--usage-bg);
+    --callout-text-flat: var(--usage-color);
+    --callout-border-flat: var(--usage-border);
+}
+
+/* Inline code inside callouts */
+.markdown-section .callout code {
+    background-color: transparent;
+    color: inherit;
+    border: 1px solid currentColor;
+    margin-left: 0.5em;
+}
+
+.markdown-section .callout pre {
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
+}
