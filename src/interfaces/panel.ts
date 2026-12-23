@@ -6,13 +6,19 @@ export const PANEL_PREFIX = "panel";
 // Lists contain role mentions: never ping them
 export const NO_MENTIONS: Djs.MessageMentionOptions = { parse: [] };
 
-export type PanelPage = "modes" | "auto" | "lists" | "general";
+export type PanelPage = "modes" | "lists" | "general";
 
-export const PAGES: PanelPage[] = ["modes", "lists", "auto", "general"];
+export const PAGES: PanelPage[] = ["modes", "lists", "general"];
 export const PAGE_EMOJI: Record<PanelPage, string> = {
-	auto: "⚡",
 	general: "⚙️",
 	lists: "📋",
+	modes: "🎯",
+};
+
+/** Collapsible sections of the `modes` page */
+export type PanelSection = "modes" | "auto";
+export const SECTION_EMOJI: Record<PanelSection, string> = {
+	auto: "⚡",
 	modes: "🎯",
 };
 
@@ -74,6 +80,8 @@ export type ListTarget = { list: ListRef; roleId?: string; shown?: string[] };
 
 export type PanelState = ListTarget & {
 	page: PanelPage;
+	/** Section kept expanded: Discord doesn't tell which ones the user opened */
+	section: PanelSection;
 	listPage: number;
 	showInactive?: boolean;
 	/** Incremented at each render: a select of an older render is refused */

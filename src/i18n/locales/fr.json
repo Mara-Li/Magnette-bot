@@ -153,7 +153,6 @@
 	"panel": {
 		"auto": {
 			"channel": "Met à jour les fils d'un salon, forum ou catégorie quand ses permissions changent.",
-			"intro": "Choisissez les évènements qui mettent à jour les fils automatiquement.",
 			"locked": "Désactivez le mode manuel pour choisir les évènements.",
 			"manual": "Rien n'est fait automatiquement : les fils ne sont mis à jour qu'avec {{- update}}.",
 			"member": "Ajoute un membre aux fils quand il reçoit un nouveau rôle. Nécessite **Voir les logs du serveur**.",
@@ -245,7 +244,7 @@
 			"conflict": "Incompatible avec {{- other}}.",
 			"count_one": "{{- count}} suivi",
 			"count_other": "{{- count}} suivis",
-			"intro": "Les filtres décident **qui** est ajouté et **dans quels fils**. Sans filtre activé, toutes les personnes qui peuvent voir un fil y sont ajoutées (sauf ce qui est ignoré dans la page **{{- page}}**).",
+			"intro": "Ouvrez une section pour la modifier. Les changements sont enregistrés immédiatement.",
 			"role": "Seuls les membres ayant un rôle suivi sont ajoutés. Choisissez les rôles dans la page **{{- page}}**.",
 			"roleIn": "Chaque rôle n'est ajouté que dans les salons qui lui sont associés dans la page **{{- page}}**."
 		},
@@ -254,17 +253,27 @@
 			"title": "Pages"
 		},
 		"page": {
-			"auto": "Déclenchement",
 			"general": "Général",
 			"lists": "Rôles et salons",
-			"modes": "Filtres",
+			"modes": "Filtres et déclenchement",
 			"placeholder": "Choisir une page"
 		},
 		"pageDesc": {
-			"auto": "Choisir quand le bot ajoute les membres",
 			"general": "Logs, langue et message du bot",
 			"lists": "Choisir les rôles et salons suivis ou ignorés",
-			"modes": "Limiter l'ajout à certains rôles ou salons"
+			"modes": "Choisir qui le bot ajoute, où et quand"
+		},
+		"sections": {
+			"auto": {
+				"desc": "Choisir quand le bot ajoute les membres",
+				"intro": "Choisissez les évènements qui mettent à jour les fils automatiquement.",
+				"title": "Déclenchement"
+			},
+			"modes": {
+				"desc": "Limiter l'ajout à certains rôles ou salons",
+				"intro": "Les filtres décident **qui** est ajouté et **dans quels fils**. Sans filtre activé, toutes les personnes qui peuvent voir un fil y sont ajoutées (sauf ce qui est ignoré dans la page **{{- page}}**).",
+				"title": "Filtres"
+			}
 		},
 		"title": "Configuration de Magnette"
 	}

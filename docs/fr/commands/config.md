@@ -4,7 +4,11 @@ La commande `/config` ouvre le panneau de configuration de Magnette. Elle n'a pa
 
 Le sélecteur **Pages**, en bas du panneau, permet de passer d'une page à l'autre. Chaque page se termine par le **comportement actuel** du bot : **qui** est ajouté, **où** et **quand**. Le panneau se ferme après 10 minutes d'inactivité, et au plus tard après 15 minutes ; relancez `/config` pour le rouvrir.
 
-## 🎯 Filtres
+## 🎯 Filtres et déclenchement
+
+Cette page contient deux sections dépliables : **🎯 Filtres**, ouverte par défaut, et **⚡ Déclenchement**. Après un changement, la section modifiée reste ouverte.
+
+### 🎯 Filtres
 
 ![img.png](../_media/config/filtre.png)
 
@@ -16,6 +20,18 @@ Limiter l'ajout à certains rôles ou salons :
 Sans filtre, toutes les personnes qui peuvent voir un fil y sont ajoutées, sauf les rôles et salons ignorés.
 
 Activer un filtre dont la liste est vide ouvre directement cette liste dans la page **Rôles et salons** : tant qu'elle est vide, personne n'est ajouté.
+
+### ⚡ Déclenchement
+
+![img.png](../_media/config/declenchement.png)
+
+Choisir quand le bot ajoute les membres :
+- Création d'un fil.
+- Modification des permissions d'un salon, d'une catégorie ou d'un forum.
+- Modification des rôles d'un membre (nécessite la permission **Voir les logs du serveur**).
+- Arrivée d'un membre sur le serveur.
+
+Le **mode manuel** désactive tous ces évènements : les fils ne sont alors mis à jour qu'avec [`/update`](update.md).
 
 ## 📋 Rôles et salons
 ![img.png](../_media/config/role_salon.png)
@@ -43,18 +59,6 @@ Pour ajouter beaucoup d'éléments d'un coup, le bouton **➕ Ajouter en masse**
 Pour les rôles associés à des salons, la liste affiche le nombre de salons de chaque rôle ; choisissez un rôle pour voir et modifier ses salons.
 
 Pour un grand nombre de fils, privilégiez leur catégorie ou leur forum : un seul élément s'applique à tous leurs fils.
-
-## ⚡ Déclenchement
-
-![img.png](../_media/config/declenchement.png)
-
-Choisir quand le bot ajoute les membres :
-- Création d'un fil.
-- Modification des permissions d'un salon, d'une catégorie ou d'un forum.
-- Modification des rôles d'un membre (nécessite la permission **Voir les logs du serveur**).
-- Arrivée d'un membre sur le serveur.
-
-Le **mode manuel** désactive tous ces évènements : les fils ne sont alors mis à jour qu'avec [`/update`](update.md).
 
 ## ⚙️ Général
 

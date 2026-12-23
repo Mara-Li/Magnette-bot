@@ -74,7 +74,7 @@ export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 	lines.push(
 		config.manualMode || events.length === 0
 			? ul("configuration.modeInfo.when.manual", {
-					page: ul("panel.page.auto"),
+					page: ul("panel.page.modes"),
 					update,
 				})
 			: ul("configuration.modeInfo.when.auto", { events: events.join(", "), update })
