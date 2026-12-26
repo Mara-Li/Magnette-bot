@@ -33,6 +33,19 @@ export type IgnoreFollow = {
 
 export type IgnoreFollowKey = keyof IgnoreFollow;
 
+/** Reference removed from a follow/ignore list */
+export type RemovedRef = {
+	id: string;
+	mode: "follow" | "ignore";
+	list: IgnoreFollowKey;
+	/** `onlyRoleIn`: role whose channel was removed */
+	roleId?: string;
+	/** `onlyRoleIn`: channels lost with their deleted role */
+	channelIds?: string[];
+	/** `onlyRoleIn`: existing role removed because it has no channel left */
+	emptied?: boolean;
+};
+
 export const DEFAULT_CONFIGURATION: Configuration = {
 	followOnlyChannel: false,
 	followOnlyRole: false,

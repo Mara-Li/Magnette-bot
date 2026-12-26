@@ -129,7 +129,7 @@
 		"addedMembersToThread_one": "Magnette a ajouté {{- count}} membre à {{- thread}} :",
 		"addedMembersToThread_other": "Magnette a ajouté {{- count}} membres à {{- thread}} :",
 		"channelUpdate": {
-			"category": "Mise-à-jour {{- nb}} fils à travers {{- nbChan}} channels :"
+			"category": "Mise à jour de {{- nb}} fil(s) dans {{- nbChan}} salon(s) :{{- channelList}}"
 		},
 		"joined": "{{- user}} a rejoint le serveur",
 		"member": {
@@ -145,6 +145,25 @@
 		"owner": "Depuis la version 3.0.2, Magnette nécessite la permission « Voir les logs du serveur » afin de récupérer de manière correcte les données de mise à jour des membres et leurs rôles. Merci de mettre à jour les permissions du bot dans **__{{- guild}}__** afin de bénéficier de cette fonctionnalité.",
 		"pruned_one": "🧹 {{- count}} rôle ou salon supprimé retiré de la configuration.",
 		"pruned_other": "🧹 {{- count}} rôles ou salons supprimés retirés de la configuration.",
+		"prunedDetail": {
+			"item": "- {{- item}}, retrait de **{{- list}}** ({{- reason}})",
+			"itemFor": "- {{- item}}, retrait de **{{- list}}** pour le rôle {{- role}} ({{- reason}})",
+			"kind": {
+				"any": "Salon ou fil",
+				"category": "Catégorie",
+				"channel": "Salon",
+				"forum": "Forum",
+				"role": "Rôle",
+				"thread": "Fil"
+			},
+			"reason": {
+				"emptied": "plus aucun salon associé",
+				"role": "ce rôle n'existe plus sur le serveur",
+				"roleIn_one": "ce rôle n'existe plus sur le serveur, {{- count}} salon associé retiré avec lui",
+				"roleIn_other": "ce rôle n'existe plus sur le serveur, {{- count}} salons associés retirés avec lui",
+				"unknownChannel": "Discord répond « salon inconnu »"
+			}
+		},
 		"thread": {
 			"created": "Le thread {{- thread}} a été créé !",
 			"join_error": "Le bot ne peut pas rejoindre <#{{- id}}> : \n```\n{{- error}}\n```"
