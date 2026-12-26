@@ -1,9 +1,33 @@
-import { ChannelType, type Client, type TextChannel } from "discord.js";
+import {
+	ChannelType,
+	type Client,
+	type NonThreadGuildBasedChannel,
+	type TextChannel,
+} from "discord.js";
 import db from "../../database";
 import { getTranslation } from "../../i18n";
 import { discordLogs, updateCache, updateThread } from "../../utils";
 import { runWithConcurrency } from "../../utils/concurrency";
-import { validateChannelType } from "../../utils/data_check";
+import { isThreadTracked, validateChannelType } from "../../utils/data_check";
+
+/** Compare the values: discord.js always clones the overwrites of the old channel */
+function samePermissions(
+	oldChannel: NonThreadGuildBasedChannel,
+	newChannel: NonThreadGuildBasedChannel
+) {
+	const before = oldChannel.permissionOverwrites.cache;
+	const after = newChannel.permissionOverwrites.cache;
+	return (
+		before.size === after.size &&
+		before.every((overwrite, id) => {
+			const other = after.get(id);
+			return (
+				other?.allow.bitfield === overwrite.allow.bitfield &&
+				other.deny.bitfield === overwrite.deny.bitfield
+			);
+		})
+	);
+}
 
 /**
  * @param {Client} client - Discord.js Client
@@ -29,7 +53,7 @@ export default (client: Client): void => {
 		if (
 			!validateChannelType(oldChannel) ||
 			!validateChannelType(newChannel) ||
-			oldChannel.permissionOverwrites.cache === newChannel.permissionOverwrites.cache
+			samePermissions(oldChannel, newChannel)
 		) {
 			return;
 		}
@@ -45,7 +69,7 @@ export default (client: Client): void => {
 			const tasks: Array<() => Promise<unknown>> = [];
 			for (const child of children.values()) {
 				if (child.type === ChannelType.GuildText) {
-					const threads = (child as TextChannel).threads.cache;
+					const threads = (child as TextChannel).threads.cache.filter(isThreadTracked);
 					if (threads.size > 0) {
 						totalThreads += threads.size;
 						childrenWithThreads.push(`<#${child.id}>`);
