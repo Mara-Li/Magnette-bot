@@ -12,68 +12,78 @@ import {
 import { runWithConcurrency } from "./concurrency";
 import { discordLogs } from "./index";
 
+/** Remove ids from the lists of one mode (`data` is updated). Returns the removed references. */
+function pruneLists(
+	data: IgnoreFollow,
+	mode: RemovedRef["mode"],
+	ids: Set<string>
+): RemovedRef[] {
+	const isDead = (id: string) => ids.has(id);
+	const isAlive = (id: string) => !ids.has(id);
+	const roleIns = data.onlyRoleIn ?? [];
+	const aliveRoleIns = roleIns.filter((r) => isAlive(r.roleId));
+	const list = "onlyRoleIn";
+
+	const refs: RemovedRef[] = [
+		...PRUNED_LISTS.flatMap((key) =>
+			(data[key] ?? []).filter(isDead).map((id) => ({ id, list: key, mode }))
+		),
+		...roleIns
+			.filter((r) => isDead(r.roleId))
+			.map((r) => ({ channelIds: r.channelIds, id: r.roleId, list, mode }) as const),
+		...aliveRoleIns.flatMap(({ roleId, channelIds }) => {
+			const removed: RemovedRef[] = channelIds
+				.filter(isDead)
+				.map((id) => ({ id, list, mode, roleId }));
+			// The role still exists, but its entry is dropped with its last channel
+			if (removed.length > 0 && removed.length === channelIds.length)
+				removed.push({ emptied: true, id: roleId, list, mode });
+			return removed;
+		}),
+	];
+
+	for (const key of PRUNED_LISTS) data[key] = (data[key] ?? []).filter(isAlive);
+	data.onlyRoleIn = aliveRoleIns
+		.map((r) => ({ ...r, channelIds: r.channelIds.filter(isAlive) }))
+		.filter((r) => r.channelIds.length > 0);
+	return refs;
+}
+
 /**
  * Remove ids (roles, channels, threads…) from every follow/ignore list of a guild.
  * Returns the removed references.
  */
 export function removeTrackedIds(guildId: string, ids: Set<string>): RemovedRef[] {
-	const removed: RemovedRef[] = [];
-	if (ids.size === 0) return removed;
-	for (const mode of COMMAND_MODES) {
+	if (ids.size === 0) return [];
+	const removed = COMMAND_MODES.flatMap((mode) => {
 		const data = db.settings.get(guildId, mode) as IgnoreFollow | undefined;
-		if (!data) continue;
-		const refs: RemovedRef[] = [];
-		for (const key of PRUNED_LISTS) {
-			const list = data[key] ?? [];
-			for (const id of list) if (ids.has(id)) refs.push({ id, list: key, mode });
-			data[key] = list.filter((id) => !ids.has(id));
-		}
-		const roleIns = data.onlyRoleIn ?? [];
-		data.onlyRoleIn = roleIns
-			.filter((r) => {
-				if (!ids.has(r.roleId)) return true;
-				refs.push({
-					channelIds: r.channelIds,
-					id: r.roleId,
-					list: "onlyRoleIn",
-					mode,
-				});
-				return false;
-			})
-			.map((r) => {
-				const channelIds = r.channelIds.filter((id) => !ids.has(id));
-				for (const id of r.channelIds)
-					if (ids.has(id)) refs.push({ id, list: "onlyRoleIn", mode, roleId: r.roleId });
-				// The role still exists, but its entry is dropped with its last channel
-				if (channelIds.length === 0 && r.channelIds.length > 0)
-					refs.push({ emptied: true, id: r.roleId, list: "onlyRoleIn", mode });
-				return { ...r, channelIds };
-			})
-			.filter((r) => r.channelIds.length > 0);
-		if (refs.length > 0) {
-			db.settings.set(guildId, data, mode);
-			removed.push(...refs);
-		}
-	}
+		if (!data) return [];
+		const refs = pruneLists(data, mode, ids);
+		if (refs.length > 0) db.settings.set(guildId, data, mode);
+		return refs;
+	});
 	for (const id of ids) db.forgetMessage(guildId, id);
 	return removed;
 }
 
+/** Every role and channel id used in the follow/ignore lists of a guild */
 function referencedIds(guildId: string) {
-	const roles = new Set<string>();
-	const channels = new Set<string>();
-	for (const mode of COMMAND_MODES) {
-		const data = db.settings.get(guildId, mode) as IgnoreFollow | undefined;
-		if (!data) continue;
-		for (const id of data.role ?? []) roles.add(id);
-		for (const key of ["channel", "category", "forum", "thread"] as const)
-			for (const id of data[key] ?? []) channels.add(id);
-		for (const r of data.onlyRoleIn ?? []) {
-			roles.add(r.roleId);
-			for (const id of r.channelIds) channels.add(id);
-		}
-	}
-	return { channels, roles };
+	const modes = COMMAND_MODES.flatMap(
+		(mode) => (db.settings.get(guildId, mode) as IgnoreFollow | undefined) ?? []
+	);
+	const roleIns = modes.flatMap((data) => data.onlyRoleIn ?? []);
+	const idsOf = (key: (typeof PRUNED_LISTS)[number]) =>
+		modes.flatMap((data) => data[key] ?? []);
+	return {
+		channels: new Set([
+			...idsOf("channel"),
+			...idsOf("category"),
+			...idsOf("forum"),
+			...idsOf("thread"),
+			...roleIns.flatMap((r) => r.channelIds),
+		]),
+		roles: new Set([...idsOf("role"), ...roleIns.map((r) => r.roleId)]),
+	};
 }
 
 /** Role still in the guild: its name, in a code block to never ping it */
