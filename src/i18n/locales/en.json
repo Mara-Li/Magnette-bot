@@ -57,6 +57,7 @@
 		},
 		"modeInfo": {
 			"current": "Current behavior",
+			"currentDesc": "Who is added, where and when",
 			"events": {
 				"channel": "channel permission changes",
 				"member": "member role changes",
@@ -172,6 +173,7 @@
 	"panel": {
 		"auto": {
 			"channel": "Updates the threads of a channel, forum or category when its permissions change.",
+			"intro": "Choose which events update the threads automatically.",
 			"locked": "Disable the manual mode to choose events.",
 			"manual": "Nothing is done automatically: threads are only updated with {{- update}}.",
 			"member": "Adds a member to threads when they get a new role. Requires **View Audit Log**.",
@@ -263,7 +265,7 @@
 			"conflict": "Can't be combined with {{- other}}.",
 			"count_one": "{{- count}} followed",
 			"count_other": "{{- count}} followed",
-			"intro": "Open a section to edit it. Changes are saved right away.",
+			"intro": "Filters decide **who** is added and **in which threads**. With no filter enabled, everyone who can see a thread is added (except what is ignored in the **{{- page}}** page).",
 			"role": "Only members with a followed role are added. Pick the roles in the **{{- page}}** page.",
 			"roleIn": "Each role is only added in the channels linked to it in the **{{- page}}** page."
 		},
@@ -272,27 +274,17 @@
 			"title": "Pages"
 		},
 		"page": {
+			"auto": "Triggers",
 			"general": "General",
 			"lists": "Roles & channels",
-			"modes": "Filters & triggers",
+			"modes": "Filters",
 			"placeholder": "Choose a page"
 		},
 		"pageDesc": {
+			"auto": "Choose when the bot adds members",
 			"general": "Logs, language and bot message",
 			"lists": "Choose the followed or ignored roles and channels",
-			"modes": "Choose who the bot adds, where and when"
-		},
-		"sections": {
-			"auto": {
-				"desc": "Choose when the bot adds members",
-				"intro": "Choose which events update the threads automatically.",
-				"title": "Triggers"
-			},
-			"modes": {
-				"desc": "Limit adding to some roles or channels",
-				"intro": "Filters decide **who** is added and **in which threads**. With no filter enabled, everyone who can see a thread is added (except what is ignored in the **{{- page}}** page).",
-				"title": "Filters"
-			}
+			"modes": "Limit adding to some roles or channels"
 		},
 		"title": "Magnette configuration"
 	}

@@ -2,13 +2,9 @@
 
 The `/config` command opens the Magnette configuration panel. It has no option: everything is set in the panel, and every change is saved right away.
 
-The **Pages** selector, at the bottom of the panel, switches between pages. Each page ends with the bot's **current behavior**: **who** is added, **where** and **when**. The panel closes after 10 minutes without activity, and after 15 minutes at most; run `/config` again to reopen it.
+The **Pages** selector, at the bottom of the panel, switches between pages. Each page ends with the bot's **current behavior**: **who** is added, **where** and **when**. Click it to expand it; it opens by itself if an active filter has an empty list. The panel closes after 10 minutes without activity, and after 15 minutes at most; run `/config` again to reopen it.
 
-## 🎯 Filters & triggers
-
-This page has two collapsible sections: **🎯 Filters**, open by default, and **⚡ Triggers**. After a change, the edited section stays open.
-
-### 🎯 Filters
+## 🎯 Filters
 
 ![img.png](../_media/config/filter.png)
 
@@ -20,18 +16,6 @@ Limit adding to some roles or channels:
 With no filter, everyone who can see a thread is added, except ignored roles and channels.
 
 Enabling a filter whose list is empty opens that list in the **Roles & channels** page: while it's empty, nobody is added.
-
-### ⚡ Triggers
-
-![img.png](../_media/config/triggers.png)
-
-Choose when the bot adds members:
-- A thread is created.
-- The permissions of a channel, category or forum change.
-- The roles of a member change (requires the **View Audit Log** permission).
-- A member joins the server.
-
-**Manual mode** disables all these events: threads are then only updated with [`/update`](update.md).
 
 ## 📋 Roles & channels
 
@@ -61,6 +45,18 @@ To add many items at once, the **➕ Bulk add** button opens a window with 5 sel
 For roles linked to channels, the list shows how many channels each role has; pick a role to see and edit its channels.
 
 For many threads, prefer their category or forum: a single item applies to all their threads.
+
+## ⚡ Triggers
+
+![img.png](../_media/config/triggers.png)
+
+Choose when the bot adds members:
+- A thread is created.
+- The permissions of a channel, category or forum change.
+- The roles of a member change (requires the **View Audit Log** permission).
+- A member joins the server.
+
+**Manual mode** disables all these events: threads are then only updated with [`/update`](update.md).
 
 ## ⚙️ General
 

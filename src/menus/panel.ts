@@ -28,9 +28,7 @@ import {
 	PANEL_LIFETIME,
 	PANEL_PREFIX,
 	type PanelPage,
-	type PanelSection,
 	type PanelState,
-	SECTION_EMOJI,
 	type ServerData,
 	TIMEOUT,
 	TOGGLE_KEYS,
@@ -491,33 +489,6 @@ function autoSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 	];
 }
 
-function addModesPage(
-	container: Djs.ContainerBuilder,
-	guild: Djs.Guild,
-	ul: Translation,
-	expanded: PanelSection,
-	closed: boolean
-) {
-	const item = (name: PanelSection, sections: Djs.SectionBuilder[]) =>
-		new Djs.CollapsibleItemBuilder()
-			.setLabel(`${SECTION_EMOJI[name]} ${ul(`panel.sections.${name}.title`)}`)
-			.setDescription(ul(`panel.sections.${name}.desc`))
-			.setExpanded(name === expanded)
-			.addTextDisplayComponents(
-				new Djs.TextDisplayBuilder().setContent(
-					ul(`panel.sections.${name}.intro`, { page: ul("panel.page.lists") })
-				)
-			)
-			.addSectionComponents(...sections);
-
-	container.addCollapsibleComponents(
-		new Djs.CollapsibleBuilder().addItems(
-			item("modes", modesSections(guild, ul, closed)),
-			item("auto", autoSections(guild, ul, closed))
-		)
-	);
-}
-
 function addGeneralPage(
 	container: Djs.ContainerBuilder,
 	guild: Djs.Guild,
@@ -657,7 +628,7 @@ export function renderPanel(
 		new Djs.SeparatorBuilder()
 			.setSpacing(Djs.SeparatorSpacingSize.Small)
 			.setDivider(true);
-	const intro = ul(`panel.${page}.intro`);
+	const intro = ul(`panel.${page}.intro`, { page: ul("panel.page.lists") });
 
 	const container = new Djs.ContainerBuilder()
 		.setAccentColor(0x53dcaa)
@@ -667,7 +638,10 @@ export function renderPanel(
 			)
 		)
 		.addSeparatorComponents(separator());
-	if (page === "modes") addModesPage(container, guild, ul, state.section, closed);
+	if (page === "modes")
+		container.addSectionComponents(...modesSections(guild, ul, closed));
+	else if (page === "auto")
+		container.addSectionComponents(...autoSections(guild, ul, closed));
 	else if (page === "general") addGeneralPage(container, guild, ul, closed);
 	else addListsPage(container, guild, ul, state, closed);
 
@@ -676,13 +650,17 @@ export function renderPanel(
 			new Djs.TextDisplayBuilder().setContent(opts.warning)
 		);
 
-	container
-		.addSeparatorComponents(separator())
-		.addTextDisplayComponents(
-			new Djs.TextDisplayBuilder().setContent(
-				`### ${ul("configuration.modeInfo.current")}\n${describeBehavior(guild, ul)}`
-			)
-		);
+	const behavior = describeBehavior(guild, ul);
+	container.addSeparatorComponents(separator()).addCollapsibleComponents(
+		new Djs.CollapsibleBuilder().addItems(
+			new Djs.CollapsibleItemBuilder()
+				.setLabel(ul("configuration.modeInfo.current"))
+				.setDescription(ul("configuration.modeInfo.currentDesc"))
+				// Never hide a warning
+				.setExpanded(behavior.warning)
+				.addTextDisplayComponents(new Djs.TextDisplayBuilder().setContent(behavior.text))
+		)
+	);
 
 	if (closed) {
 		container.addTextDisplayComponents(
@@ -733,7 +711,6 @@ export async function openPanel(
 		list: defaultList(guild.id),
 		listPage: 0,
 		page: startPage,
-		section: "modes",
 	};
 
 	await interaction.reply({
@@ -871,10 +848,7 @@ export async function openPanel(
 			state.listPage += arg === "next" ? 1 : -1;
 		} else if (i.isButton() && action === "toggle") {
 			const key = arg as ToggleKey;
-			if (TOGGLE_KEYS.includes(key)) {
-				state.section = key in FILTER_LISTS ? "modes" : "auto";
-				warning = toggle(guild, key, ul);
-			}
+			if (TOGGLE_KEYS.includes(key)) warning = toggle(guild, key, ul);
 			// A filter just enabled with an empty list: go fill it
 			const list = FILTER_LISTS[key];
 			if (list && getConfig(guild.id)[key] && followCount(guild.id, list.kind) === 0) {

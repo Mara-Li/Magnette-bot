@@ -13,30 +13,36 @@ function trackedChannels(guildId: string, mode: CommandMode) {
 
 /**
  * Plain-language summary of what the bot currently does in the guild.
+ * `warning` is set when an active filter has an empty list.
  */
 export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 	const config =
 		db.settings.get(guild.id, "configuration") ?? db.defaultValues.configuration;
 	const lines: string[] = [];
+	let warning = false;
 
 	if (config.followOnlyRoleIn) {
 		const count = db.settings.get(guild.id, "follow.onlyRoleIn")?.length ?? 0;
 		lines.push(ul("configuration.modeInfo.who.roleIn", { count }));
-		if (count === 0)
+		if (count === 0) {
+			warning = true;
 			lines.push(
 				ul("configuration.modeInfo.warning.noRoleIn", {
 					page: ul("panel.page.lists"),
 				})
 			);
+		}
 	} else if (config.followOnlyRole) {
 		const count = db.settings.get(guild.id, "follow.role")?.length ?? 0;
 		lines.push(ul("configuration.modeInfo.who.followed", { count }));
-		if (count === 0)
+		if (count === 0) {
+			warning = true;
 			lines.push(
 				ul("configuration.modeInfo.warning.noRole", {
 					page: ul("panel.page.lists"),
 				})
 			);
+		}
 	} else {
 		const count = db.settings.get(guild.id, "ignore.role")?.length ?? 0;
 		lines.push(
@@ -49,12 +55,14 @@ export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 	if (config.followOnlyChannel) {
 		const count = trackedChannels(guild.id, "follow");
 		lines.push(ul("configuration.modeInfo.where.followed", { count }));
-		if (count === 0)
+		if (count === 0) {
+			warning = true;
 			lines.push(
 				ul("configuration.modeInfo.warning.noChannel", {
 					page: ul("panel.page.lists"),
 				})
 			);
+		}
 	} else {
 		const count = trackedChannels(guild.id, "ignore");
 		lines.push(
@@ -74,11 +82,11 @@ export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 	lines.push(
 		config.manualMode || events.length === 0
 			? ul("configuration.modeInfo.when.manual", {
-					page: ul("panel.page.modes"),
+					page: ul("panel.page.auto"),
 					update,
 				})
 			: ul("configuration.modeInfo.when.auto", { events: events.join(", "), update })
 	);
 
-	return lines.join("\n");
+	return { text: lines.join("\n"), warning };
 }
