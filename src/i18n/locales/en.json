@@ -129,7 +129,7 @@
 		"addedMembersToThread_one": "Magnette has added {{- count}} member to {{- thread}}:",
 		"addedMembersToThread_other": "Magnette has added {{- count}} members to {{- thread}}:",
 		"channelUpdate": {
-			"category": "Updated {{- nb}} threads accross {{- nbChan}} channels:"
+			"category": "Updated {{- nb}} thread(s) across {{- nbChan}} channel(s):{{- channelList}}"
 		},
 		"joined": "{{- user}} joined the server",
 		"member": {
