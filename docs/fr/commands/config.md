@@ -2,7 +2,7 @@
 
 La commande `/config` ouvre le panneau de configuration de Magnette. Elle n'a pas d'option : tout se règle dans le panneau, et chaque changement est enregistré immédiatement.
 
-Le sélecteur **Pages**, en bas du panneau, permet de passer d'une page à l'autre. Chaque page se termine par le **comportement actuel** du bot : **qui** est ajouté, **où** et **quand**. Le panneau se ferme après 10 minutes d'inactivité, et au plus tard après 15 minutes ; relancez `/config` pour le rouvrir.
+Le sélecteur **Pages**, en bas du panneau, permet de passer d'une page à l'autre. Chaque page se termine par le **comportement actuel** du bot : **qui** est ajouté, **où** et **quand**. Cliquez dessus pour le déplier ; il s'ouvre tout seul si un filtre actif a une liste vide. Le panneau se ferme après 10 minutes d'inactivité, et au plus tard après 15 minutes ; relancez `/config` pour le rouvrir.
 
 ## 🎯 Filtres
 

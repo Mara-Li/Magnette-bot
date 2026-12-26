@@ -6,63 +6,130 @@ import {
 	type IgnoreFollow,
 	PRUNE_INTERVAL,
 	PRUNED_LISTS,
+	type RemovedRef,
+	type Translation,
 } from "../interfaces";
 import { runWithConcurrency } from "./concurrency";
 import { discordLogs } from "./index";
 
+/** Remove ids from the lists of one mode (`data` is updated). Returns the removed references. */
+function pruneLists(
+	data: IgnoreFollow,
+	mode: RemovedRef["mode"],
+	ids: Set<string>
+): RemovedRef[] {
+	const isDead = (id: string) => ids.has(id);
+	const isAlive = (id: string) => !ids.has(id);
+	const roleIns = data.onlyRoleIn ?? [];
+	const aliveRoleIns = roleIns.filter((r) => isAlive(r.roleId));
+	const list = "onlyRoleIn";
+
+	const refs: RemovedRef[] = [
+		...PRUNED_LISTS.flatMap((key) =>
+			(data[key] ?? []).filter(isDead).map((id) => ({ id, list: key, mode }))
+		),
+		...roleIns
+			.filter((r) => isDead(r.roleId))
+			.map((r) => ({ channelIds: r.channelIds, id: r.roleId, list, mode }) as const),
+		...aliveRoleIns.flatMap(({ roleId, channelIds }) => {
+			const removed: RemovedRef[] = channelIds
+				.filter(isDead)
+				.map((id) => ({ id, list, mode, roleId }));
+			// The role still exists, but its entry is dropped with its last channel
+			if (removed.length > 0 && removed.length === channelIds.length)
+				removed.push({ emptied: true, id: roleId, list, mode });
+			return removed;
+		}),
+	];
+
+	for (const key of PRUNED_LISTS) data[key] = (data[key] ?? []).filter(isAlive);
+	data.onlyRoleIn = aliveRoleIns
+		.map((r) => ({ ...r, channelIds: r.channelIds.filter(isAlive) }))
+		.filter((r) => r.channelIds.length > 0);
+	return refs;
+}
+
 /**
  * Remove ids (roles, channels, threads…) from every follow/ignore list of a guild.
- * Returns the number of removed references.
+ * Returns the removed references.
  */
-export function removeTrackedIds(guildId: string, ids: Set<string>): number {
-	if (ids.size === 0) return 0;
-	let removed = 0;
-	for (const mode of COMMAND_MODES) {
+export function removeTrackedIds(guildId: string, ids: Set<string>): RemovedRef[] {
+	if (ids.size === 0) return [];
+	const removed = COMMAND_MODES.flatMap((mode) => {
 		const data = db.settings.get(guildId, mode) as IgnoreFollow | undefined;
-		if (!data) continue;
-		let changed = 0;
-		for (const key of PRUNED_LISTS) {
-			const kept = (data[key] ?? []).filter((id) => !ids.has(id));
-			changed += (data[key]?.length ?? 0) - kept.length;
-			data[key] = kept;
-		}
-		const roleIns = data.onlyRoleIn ?? [];
-		data.onlyRoleIn = roleIns
-			.filter((r) => {
-				if (!ids.has(r.roleId)) return true;
-				changed++;
-				return false;
-			})
-			.map((r) => {
-				const channelIds = r.channelIds.filter((id) => !ids.has(id));
-				changed += r.channelIds.length - channelIds.length;
-				return { ...r, channelIds };
-			})
-			.filter((r) => r.channelIds.length > 0);
-		if (changed > 0) {
-			db.settings.set(guildId, data, mode);
-			removed += changed;
-		}
-	}
+		if (!data) return [];
+		const refs = pruneLists(data, mode, ids);
+		if (refs.length > 0) db.settings.set(guildId, data, mode);
+		return refs;
+	});
 	for (const id of ids) db.forgetMessage(guildId, id);
 	return removed;
 }
 
+/** Every role and channel id used in the follow/ignore lists of a guild */
 function referencedIds(guildId: string) {
-	const roles = new Set<string>();
-	const channels = new Set<string>();
-	for (const mode of COMMAND_MODES) {
-		const data = db.settings.get(guildId, mode) as IgnoreFollow | undefined;
-		if (!data) continue;
-		for (const id of data.role ?? []) roles.add(id);
-		for (const key of ["channel", "category", "forum", "thread"] as const)
-			for (const id of data[key] ?? []) channels.add(id);
-		for (const r of data.onlyRoleIn ?? []) {
-			roles.add(r.roleId);
-			for (const id of r.channelIds) channels.add(id);
-		}
+	const modes = COMMAND_MODES.flatMap(
+		(mode) => (db.settings.get(guildId, mode) as IgnoreFollow | undefined) ?? []
+	);
+	const roleIns = modes.flatMap((data) => data.onlyRoleIn ?? []);
+	const idsOf = (key: (typeof PRUNED_LISTS)[number]) =>
+		modes.flatMap((data) => data[key] ?? []);
+	return {
+		channels: new Set([
+			...idsOf("channel"),
+			...idsOf("category"),
+			...idsOf("forum"),
+			...idsOf("thread"),
+			...roleIns.flatMap((r) => r.channelIds),
+		]),
+		roles: new Set([...idsOf("role"), ...roleIns.map((r) => r.roleId)]),
+	};
+}
+
+/** Role still in the guild: its name, in a code block to never ping it */
+function roleLabel(guild: Djs.Guild, id: string) {
+	const name = guild.roles.cache.get(id)?.name.replaceAll("`", "'");
+	return Djs.inlineCode(name ? `${name} (${id})` : id);
+}
+
+/** What was removed, from which list and why */
+function describeRemoved(guild: Djs.Guild, ul: Translation, ref: RemovedRef) {
+	const { id, list, mode, roleId } = ref;
+	const isRole = list === "role" || (list === "onlyRoleIn" && !roleId);
+	const kind = isRole ? "role" : list === "onlyRoleIn" ? "any" : list;
+	const listName =
+		list === "onlyRoleIn"
+			? ul(`panel.lists.roleInTitle.${mode}`)
+			: ul(`panel.lists.${mode}.${isRole ? "roles" : "channels"}`);
+	let reason: string;
+	if (!isRole) reason = ul("logs.prunedDetail.reason.unknownChannel");
+	else if (ref.emptied) reason = ul("logs.prunedDetail.reason.emptied");
+	else if (ref.channelIds)
+		reason = ul("logs.prunedDetail.reason.roleIn", { count: ref.channelIds.length });
+	else reason = ul("logs.prunedDetail.reason.role");
+
+	const label = isRole ? roleLabel(guild, id) : Djs.inlineCode(id);
+	const item = `${ul(`logs.prunedDetail.kind.${kind}`)} ${label}`;
+	return roleId
+		? ul("logs.prunedDetail.itemFor", {
+				item,
+				list: listName,
+				reason,
+				role: roleLabel(guild, roleId),
+			})
+		: ul("logs.prunedDetail.item", { item, list: listName, reason });
+}
+
+/** Group lines in messages under Discord's length limit */
+function splitLines(lines: string[], max = 2000) {
+	const messages: string[] = [];
+	for (const line of lines) {
+		const last = messages.at(-1);
+		if (last !== undefined && last.length + line.length < max)
+			messages[messages.length - 1] = `${last}\n${line}`;
+		else messages.push(line);
 	}
-	return { channels, roles };
+	return messages;
 }
 
 /**
@@ -100,16 +167,15 @@ export async function pruneGuild(guild: Djs.Guild): Promise<number> {
 	// The bot may have left the guild meanwhile: don't recreate its data
 	if (!guild.client.guilds.cache.has(guild.id) || !db.settings.has(guild.id)) return 0;
 	const removed = removeTrackedIds(guild.id, dead);
-	if (removed > 0) {
+	if (removed.length > 0) {
 		const ul = getTranslation(guild.id, { locale: guild.preferredLocale });
-		await discordLogs(
-			guild.id,
-			guild.client,
-			false,
-			ul("logs.pruned", { count: dead.size })
-		);
+		const details = removed.map((ref) => describeRemoved(guild, ul, ref));
+		console.info(`[Prune] ${guild.name} (${guild.id}):\n${details.join("\n")}`);
+		const lines = [ul("logs.pruned", { count: dead.size }), ...details];
+		for (const message of splitLines(lines))
+			await discordLogs(guild.id, guild.client, false, message);
 	}
-	return removed;
+	return removed.length;
 }
 
 async function pruneAllGuilds(client: Djs.Client) {

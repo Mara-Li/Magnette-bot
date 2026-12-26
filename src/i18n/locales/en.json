@@ -57,6 +57,7 @@
 		},
 		"modeInfo": {
 			"current": "Current behavior",
+			"currentDesc": "Who is added, where and when",
 			"events": {
 				"channel": "channel permission changes",
 				"member": "member role changes",
@@ -129,7 +130,7 @@
 		"addedMembersToThread_one": "Magnette has added {{- count}} member to {{- thread}}:",
 		"addedMembersToThread_other": "Magnette has added {{- count}} members to {{- thread}}:",
 		"channelUpdate": {
-			"category": "Updated {{- nb}} threads accross {{- nbChan}} channels:"
+			"category": "Updated {{- nb}} thread(s) across {{- nbChan}} channel(s):{{- channelList}}"
 		},
 		"joined": "{{- user}} joined the server",
 		"member": {
@@ -145,6 +146,25 @@
 		"owner": "Since version 3.0.2, Magnette requires the \"View server logs\" permission in order to correctly retrieve member update data and roles. Please update bot permissions in **__{- guild}}** to benefit from this feature.",
 		"pruned_one": "🧹 {{- count}} deleted role or channel removed from the configuration.",
 		"pruned_other": "🧹 {{- count}} deleted roles or channels removed from the configuration.",
+		"prunedDetail": {
+			"item": "- {{- item}}: removed from **{{- list}}** ({{- reason}})",
+			"itemFor": "- {{- item}}: removed from **{{- list}}** for the role {{- role}} ({{- reason}})",
+			"kind": {
+				"any": "Channel or thread",
+				"category": "Category",
+				"channel": "Channel",
+				"forum": "Forum",
+				"role": "Role",
+				"thread": "Thread"
+			},
+			"reason": {
+				"emptied": "no linked channel left",
+				"role": "this role no longer exists in the server",
+				"roleIn_one": "this role no longer exists in the server, {{- count}} linked channel removed with it",
+				"roleIn_other": "this role no longer exists in the server, {{- count}} linked channels removed with it",
+				"unknownChannel": "Discord answers \"Unknown Channel\""
+			}
+		},
 		"thread": {
 			"created": "Thread {{- thread}} created!",
 			"join_error": "The bot can't join <#{{- id}}>:\n```\n{{- error}}\n```"

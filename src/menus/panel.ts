@@ -650,13 +650,17 @@ export function renderPanel(
 			new Djs.TextDisplayBuilder().setContent(opts.warning)
 		);
 
-	container
-		.addSeparatorComponents(separator())
-		.addTextDisplayComponents(
-			new Djs.TextDisplayBuilder().setContent(
-				`### ${ul("configuration.modeInfo.current")}\n${describeBehavior(guild, ul)}`
-			)
-		);
+	const behavior = describeBehavior(guild, ul);
+	container.addSeparatorComponents(separator()).addCollapsibleComponents(
+		new Djs.CollapsibleBuilder().addItems(
+			new Djs.CollapsibleItemBuilder()
+				.setLabel(ul("configuration.modeInfo.current"))
+				.setDescription(ul("configuration.modeInfo.currentDesc"))
+				// Never hide a warning
+				.setExpanded(behavior.warning)
+				.addTextDisplayComponents(new Djs.TextDisplayBuilder().setContent(behavior.text))
+		)
+	);
 
 	if (closed) {
 		container.addTextDisplayComponents(

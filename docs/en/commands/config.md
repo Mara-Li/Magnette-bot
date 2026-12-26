@@ -2,7 +2,7 @@
 
 The `/config` command opens the Magnette configuration panel. It has no option: everything is set in the panel, and every change is saved right away.
 
-The **Pages** selector, at the bottom of the panel, switches between pages. Each page ends with the bot's **current behavior**: **who** is added, **where** and **when**. The panel closes after 10 minutes without activity, and after 15 minutes at most; run `/config` again to reopen it.
+The **Pages** selector, at the bottom of the panel, switches between pages. Each page ends with the bot's **current behavior**: **who** is added, **where** and **when**. Click it to expand it; it opens by itself if an active filter has an empty list. The panel closes after 10 minutes without activity, and after 15 minutes at most; run `/config` again to reopen it.
 
 ## 🎯 Filters
 
